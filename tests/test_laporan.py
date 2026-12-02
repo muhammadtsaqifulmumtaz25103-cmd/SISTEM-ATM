@@ -3,8 +3,8 @@ from contextlib import redirect_stdout
 from decimal import Decimal
 from io import StringIO
 
-from laporan import Laporan
-from transaksi import Transaksi
+from model.laporan import Laporan
+from model.transaksi import Transaksi
 
 
 class LaporanTests(unittest.TestCase):

@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime
 from decimal import Decimal
 
-from transaksi import Transaksi, TransaksiMasuk, TransaksiTransfer
+from model.transaksi import Transaksi, TransaksiMasuk, TransaksiTransfer
 
 
 class TransaksiTests(unittest.TestCase):

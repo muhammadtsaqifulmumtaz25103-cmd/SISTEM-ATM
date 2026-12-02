@@ -1,6 +1,6 @@
 import unittest
 
-from nasabah import Nasabah
+from model.nasabah import Nasabah
 
 
 class NasabahTests(unittest.TestCase):

@@ -2,10 +2,9 @@
 
 from decimal import Decimal, InvalidOperation
 
-from exception import JumlahTidakValidError, SaldoTidakCukupError
-from laporan import BOLD, BLUE, CYAN, GREEN, RED, RESET, YELLOW
-from nasabah import Nasabah
-from rekening import Rekening
+from model import Nasabah, Rekening
+from model.laporan import BOLD, BLUE, CYAN, GREEN, RED, RESET, YELLOW
+from pengecualian import JumlahTidakValidError, SaldoTidakCukupError
 
 
 def format_rupiah(jumlah):

@@ -1,6 +1,6 @@
 import unittest
 
-from exception import JumlahTidakValidError, SaldoTidakCukupError
+from pengecualian import JumlahTidakValidError, SaldoTidakCukupError
 
 
 class ExceptionTests(unittest.TestCase):

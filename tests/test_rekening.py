@@ -3,9 +3,9 @@ from contextlib import redirect_stdout
 from decimal import Decimal
 from io import StringIO
 
-from exception import JumlahTidakValidError, SaldoTidakCukupError
-from nasabah import Nasabah
-from rekening import Rekening
+from model.nasabah import Nasabah
+from model.rekening import Rekening
+from pengecualian import JumlahTidakValidError, SaldoTidakCukupError
 
 
 class RekeningTests(unittest.TestCase):
