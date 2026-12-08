@@ -12,7 +12,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from model import Nasabah, Rekening
+from database import (
+    load_accounts,
+    register_account,
+    save_accounts,
+)
 from pengecualian import JumlahTidakValidError, SaldoTidakCukupError
 
 
@@ -39,15 +43,16 @@ st.markdown(
 )
 
 
-if "accounts" not in st.session_state:
-    alya = Nasabah("Alya Demo", "DEMO-001", "08xx-xxx-0001")
-    bima = Nasabah("Bima Demo", "DEMO-002", "08xx-xxx-0002")
-    st.session_state.accounts = {
-        "DEMO-001": Rekening(alya, saldo_awal=5250000),
-        "DEMO-002": Rekening(bima, saldo_awal=1000000),
-    }
+if "logged_in_id" not in st.session_state:
     st.session_state.logged_in_id = None
+if "active_menu" not in st.session_state:
     st.session_state.active_menu = "Dashboard"
+
+accounts = load_accounts()
+st.session_state.accounts = accounts
+
+if st.session_state.logged_in_id not in accounts:
+    st.session_state.logged_in_id = None
 
 legacy_menu_names = {
     "Cek saldo": "Cek Saldo",
@@ -59,8 +64,6 @@ if st.session_state.get("active_menu") not in MENU_ITEMS:
         st.session_state.get("active_menu"),
         "Dashboard",
     )
-
-accounts = st.session_state.accounts
 
 
 def rupiah(amount):
@@ -159,7 +162,6 @@ def tampilkan_login():
                 <circle cx="330" cy="148" r="8" fill="#efd5a8"/>
               </svg>
             </div>
-            <div class="demo-banner">Mode simulasi — gunakan ID demo, bukan data rekening sungguhan.</div>
             """,
             unsafe_allow_html=True,
         )
@@ -167,22 +169,45 @@ def tampilkan_login():
     with kanan:
         with st.container(border=True):
             st.markdown('<div class="eyebrow">AKSES NASABAH</div>', unsafe_allow_html=True)
-            st.subheader("Masuk ke rekening")
-            st.caption("Pilih akun demo untuk membuka dashboard MiBank.")
-            with st.form("login_form"):
-                id_nasabah = st.text_input("ID Nasabah", placeholder="Contoh: DEMO-001")
-                login = st.form_submit_button("Masuk ke MiBank  →", type="primary", use_container_width=True)
-            if login:
-                id_nasabah = id_nasabah.strip().upper()
-                if id_nasabah in accounts:
-                    st.session_state.logged_in_id = id_nasabah
-                    st.session_state.active_menu = "Dashboard"
-                    st.rerun()
-                st.error("ID nasabah tidak ditemukan. Gunakan DEMO-001 atau DEMO-002.")
-            st.markdown(
-                '<div class="login-hint"><strong>Akun demo tersedia</strong><br>DEMO-001 · Alya Demo<br>DEMO-002 · Bima Demo</div>',
-                unsafe_allow_html=True,
-            )
+            tab_masuk, tab_daftar = st.tabs(["Masuk", "Daftar Nasabah"])
+
+            with tab_masuk:
+                st.subheader("Masuk ke rekening")
+                st.caption("Masukkan ID nasabah untuk membuka dashboard MiBank.")
+                with st.form("login_form"):
+                    id_nasabah = st.text_input("ID Nasabah", placeholder="Contoh: DEMO-001")
+                    login = st.form_submit_button("Masuk ke MiBank  →", type="primary", use_container_width=True)
+                if login:
+                    id_nasabah = id_nasabah.strip().upper()
+                    if id_nasabah in accounts:
+                        st.session_state.logged_in_id = id_nasabah
+                        st.session_state.active_menu = "Dashboard"
+                        st.rerun()
+                    st.error("ID nasabah tidak ditemukan.")
+
+            with tab_daftar:
+                st.subheader("Buka rekening baru")
+                st.caption("Data nasabah baru akan disimpan ke database JSON.")
+                with st.form("register_form"):
+                    nama_baru = st.text_input("Nama lengkap", placeholder="Contoh: Citra Lestari")
+                    id_baru = st.text_input("ID Nasabah", placeholder="Contoh: USER-003")
+                    hp_baru = st.text_input("Nomor HP", placeholder="Contoh: 0812-0000-0003")
+                    saldo_awal_baru = st.number_input("Saldo awal (Rp)", min_value=0, value=500000, step=50000, format="%d")
+                    daftar = st.form_submit_button("Daftar & Masuk  →", type="primary", use_container_width=True)
+                if daftar:
+                    try:
+                        updated_accounts, rekening_baru = register_account(
+                            nama_baru,
+                            id_baru,
+                            hp_baru,
+                            saldo_awal=saldo_awal_baru,
+                        )
+                        st.session_state.accounts = updated_accounts
+                        st.session_state.logged_in_id = rekening_baru.get_nasabah().get_nik()
+                        st.session_state.active_menu = "Dashboard"
+                        st.rerun()
+                    except ValueError as error:
+                        st.error(f"Pendaftaran gagal: {error}")
 
 
 with st.sidebar:
@@ -192,8 +217,7 @@ with st.sidebar:
 
     if st.session_state.logged_in_id is None:
         st.markdown("### Selamat datang")
-        st.write("Masuk dengan ID demo untuk mencoba layanan MiBank.")
-        st.caption("DEMO-001 · Alya Demo\n\nDEMO-002 · Bima Demo")
+        st.write("Masuk dengan ID nasabah atau daftar akun baru untuk menggunakan layanan MiBank.")
     else:
         rekening_aktif = accounts[st.session_state.logged_in_id]
         nasabah_aktif = rekening_aktif.get_nasabah()
@@ -204,11 +228,6 @@ with st.sidebar:
         )
         st.radio("MENU UTAMA", MENU_ITEMS, key="active_menu", label_visibility="visible")
         st.divider()
-        st.markdown(
-            '<div class="demo-banner">Mode simulasi saja. Jangan gunakan data atau uang sungguhan.</div>',
-            unsafe_allow_html=True,
-        )
-        st.write("")
         if st.button("Keluar", use_container_width=True):
             st.session_state.logged_in_id = None
             st.rerun()
@@ -246,9 +265,13 @@ else:
             columns = st.columns(3)
             for column, (label, icon) in zip(columns, actions[start : start + 3]):
                 with column:
-                    if st.button(f"{icon}   {label}", key=f"action_{label}", use_container_width=True):
-                        navigasi_ke(label)
-                        st.rerun()
+                    st.button(
+                        f"{icon}   {label}",
+                        key=f"action_{label}",
+                        on_click=navigasi_ke,
+                        args=(label,),
+                        use_container_width=True,
+                    )
 
         grafik, jumlah_mingguan, pemasukan_mingguan, pengeluaran_mingguan = ringkasan_mingguan(riwayat)
         st.markdown("### Aktivitas keuangan")
@@ -307,6 +330,7 @@ else:
         if submit:
             try:
                 transaksi = rekening.setor_tunai(nominal)
+                save_accounts(accounts)
                 transaksi_sukses(transaksi, rekening)
             except (JumlahTidakValidError, ValueError) as error:
                 st.error(f"Setoran gagal: {error}")
@@ -321,6 +345,7 @@ else:
         if submit:
             try:
                 transaksi = rekening.tarik_tunai(nominal)
+                save_accounts(accounts)
                 transaksi_sukses(transaksi, rekening)
             except (SaldoTidakCukupError, JumlahTidakValidError, ValueError) as error:
                 st.error(f"Penarikan gagal: {error}")
@@ -328,24 +353,28 @@ else:
     elif menu == "Transfer":
         st.markdown('<div class="eyebrow">KIRIM DANA</div>', unsafe_allow_html=True)
         st.title("Transfer")
-        st.caption("Transfer hanya tersedia antar rekening demo MiBank.")
+        st.caption("Transfer tersedia antar rekening terdaftar MiBank.")
         pilihan_tujuan = {
             key: f"{item.get_nasabah().get_nama()} · {key}"
             for key, item in accounts.items()
             if key != id_aktif
         }
-        with st.form("transfer_form"):
-            id_tujuan = st.selectbox("Rekening tujuan", list(pilihan_tujuan), format_func=lambda key: pilihan_tujuan[key])
-            nominal = st.number_input("Nominal transfer (Rp)", min_value=1, step=10000, format="%d")
-            submit = st.form_submit_button("Kirim Transfer", type="primary", use_container_width=True)
-        if submit:
-            try:
-                tujuan = accounts[id_tujuan]
-                transaksi = rekening.transfer(tujuan, nominal)
-                transaksi_sukses(transaksi, rekening)
-                st.caption(f"Penerima: {tujuan.get_nasabah().get_nama()} ({id_tujuan})")
-            except (SaldoTidakCukupError, JumlahTidakValidError, ValueError) as error:
-                st.error(f"Transfer gagal: {error}")
+        if not pilihan_tujuan:
+            st.info("Belum ada rekening tujuan lain yang terdaftar.")
+        else:
+            with st.form("transfer_form"):
+                id_tujuan = st.selectbox("Rekening tujuan", list(pilihan_tujuan), format_func=lambda key: pilihan_tujuan[key])
+                nominal = st.number_input("Nominal transfer (Rp)", min_value=1, step=10000, format="%d")
+                submit = st.form_submit_button("Kirim Transfer", type="primary", use_container_width=True)
+            if submit:
+                try:
+                    tujuan = accounts[id_tujuan]
+                    transaksi = rekening.transfer(tujuan, nominal)
+                    save_accounts(accounts)
+                    transaksi_sukses(transaksi, rekening)
+                    st.caption(f"Penerima: {tujuan.get_nasabah().get_nama()} ({id_tujuan})")
+                except (SaldoTidakCukupError, JumlahTidakValidError, ValueError) as error:
+                    st.error(f"Transfer gagal: {error}")
 
     elif menu == "Riwayat Transaksi":
         st.markdown('<div class="eyebrow">AKTIVITAS REKENING</div>', unsafe_allow_html=True)

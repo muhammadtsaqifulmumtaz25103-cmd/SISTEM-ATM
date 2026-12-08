@@ -9,13 +9,16 @@ from .transaksi import Transaksi, TransaksiMasuk, TransaksiTransfer
 
 
 class Rekening:
-    def __init__(self, nasabah, saldo_awal=0):
+    def __init__(self, nasabah, saldo_awal=0, riwayat=None):
         saldo = Decimal(str(saldo_awal))
         if not saldo.is_finite() or saldo < 0:
             raise ValueError("Saldo awal harus berupa angka yang valid dan tidak negatif.")
         self.__saldo = saldo
         self.__nasabah = nasabah
         self.__laporan = Laporan()
+        if riwayat:
+            for transaksi in riwayat:
+                self.__laporan.tambah_transaksi(transaksi)
 
     def get_saldo(self):
         return self.__saldo
