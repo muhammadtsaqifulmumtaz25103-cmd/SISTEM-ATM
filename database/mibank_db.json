@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-08T11:29:34.130516",
+  "accounts": {
+    "DEMO-001": {
+      "nasabah": {
+        "nama": "Alya Demo",
+        "nik": "DEMO-001",
+        "no_hp": "08xx-xxx-0001"
+      },
+      "saldo": "7150000",
+      "riwayat": [
+        {
+          "jenis": "Tarik Tunai",
+          "jumlah": "100000",
+          "tanggal": "2026-12-08T11:15:53.875179"
+        },
+        {
+          "jenis": "Terima Transfer",
+          "jumlah": "1000000",
+          "tanggal": "2026-12-08T11:19:03.520017",
+          "nama_pengirim": "Moch. Fajrul Falah"
+        },
+        {
+          "jenis": "Terima Transfer",
+          "jumlah": "1000000",
+          "tanggal": "2026-12-08T11:29:34.130421",
+          "nama_pengirim": "Moch. Fajrul Falah"
+        }
+      ]
+    },
+    "DEMO-002": {
+      "nasabah": {
+        "nama": "Bima Demo",
+        "nik": "DEMO-002",
+        "no_hp": "08xx-xxx-0002"
+      },
+      "saldo": "1000000",
+      "riwayat": []
+    },
+    "USER-32": {
+      "nasabah": {
+        "nama": "Moch. Fajrul Falah",
+        "nik": "USER-32",
+        "no_hp": "087765423451"
+      },
+      "saldo": "4000000",
+      "riwayat": [
+        {
+          "jenis": "Transfer",
+          "jumlah": "1000000",
+          "tanggal": "2026-12-08T11:19:03.519987",
+          "nama_tujuan": "Alya Demo"
+        },
+        {
+          "jenis": "Setor Tunai",
+          "jumlah": "2000000",
+          "tanggal": "2026-12-08T11:29:10.389673"
+        },
+        {
+          "jenis": "Tarik Tunai",
+          "jumlah": "1000000",
+          "tanggal": "2026-12-08T11:29:22.919846"
+        },
+        {
+          "jenis": "Transfer",
+          "jumlah": "1000000",
+          "tanggal": "2026-12-08T11:29:34.130395",
+          "nama_tujuan": "Alya Demo"
+        }
+      ]
+    }
+  }
+}
