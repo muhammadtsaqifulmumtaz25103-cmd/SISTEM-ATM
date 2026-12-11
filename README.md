@@ -48,15 +48,21 @@ py -m streamlit run ui/app.py
 ```
 
 Setelah terbuka di browser, Anda dapat:
-- **Masuk** menggunakan ID nasabah yang terdaftar (bawaan awal: `DEMO-001` atau `DEMO-002`).
-- **Daftar Nasabah** baru langsung melalui tab **Daftar Nasabah** pada halaman login.
+- **Masuk** menggunakan ID nasabah dan kata sandi (akun bawaan awal: `DEMO-001` atau `DEMO-002`).
+- Membuat kata sandi saat pertama kali masuk ke akun lama yang belum memilikinya.
+- **Daftar Nasabah** baru dengan kata sandi minimal 8 karakter melalui tab **Daftar Nasabah**.
+- Mengunggah atau menghapus foto profil dari panel profil di sidebar. Foto divalidasi, diperkecil, dan disimpan lokal di `data/profiles/`.
+- Menyaring **Riwayat Transaksi** dan **Laporan** berdasarkan hari ini, kemarin, bulan lalu, tahun lalu, rentang tanggal, bulan, atau tahun.
 - Menggunakan menu **Dashboard**, **Cek Saldo**, **Setor Tunai**, **Tarik Tunai**, **Transfer**, **Riwayat Transaksi**, dan **Laporan**.
 
-Dashboard menampilkan grafik arus kas 7 hari dari transaksi aktual yang tersimpan. Sebelum transaksi pertama tercatat pada sebuah rekening, grafik menampilkan data ilustrasi dengan keterangan pratinjau.
+Dashboard menampilkan grafik arus kas 7 hari dari transaksi aktual yang tersimpan. Jika belum ada transaksi dalam rentang tersebut, dashboard menampilkan pesan bahwa aktivitas belum tersedia dan tidak menggantinya dengan data ilustrasi.
 
 ## Penyimpanan data
 
 Aplikasi web menyimpan seluruh data nasabah, saldo, dan riwayat transaksi secara persisten di file database JSON (`data/mibank_db.json`) menggunakan penulisan atomik (`tempfile` + `os.replace`). File database ini dibuat otomatis saat aplikasi pertama kali dijalankan dengan dua akun awal (`DEMO-001` dan `DEMO-002`).
+Kata sandi disimpan sebagai hash PBKDF2-SHA256 bersalt di `data/mibank_credentials.json`, terpisah dari data rekening. Akun lama yang belum memiliki kata sandi akan diminta membuatnya saat pertama kali masuk; pada aplikasi simulasi lokal ini, aktivasi awal hanya meminta ID akun.
+
+MiBank adalah simulasi pembelajaran lokal, bukan sistem autentikasi atau layanan perbankan untuk penggunaan produksi. Jangan gunakan kata sandi atau data keuangan sungguhan.
 
 ## Menjalankan aplikasi terminal
 
